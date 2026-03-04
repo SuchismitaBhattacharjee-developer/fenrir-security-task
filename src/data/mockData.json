@@ -1,0 +1,10 @@
+{
+  "scans": [
+    { "id": 1, "name": "Web App Servers", "type": "Greybox", "status": "Completed", "progress": 100, "vulnerabilities": [5, 12, 23, 18], "lastScan": "4d ago" },
+    { "id": 2, "name": "IoT Devices", "type": "Blackbox", "status": "Failed", "progress": 10, "vulnerabilities": [2, 4, 8, 1], "lastScan": "3d ago" }
+  ],
+  "logs": [
+    { "time": "09:00:00", "message": "I'll begin a systematic penetration test on helpdesk.democorp.com.", "type": "info" },
+    { "time": "09:02:00", "message": "Excellent reconnaissance results: Apache httpd 2.4.65 found.", "type": "success" }
+  ]
+}
