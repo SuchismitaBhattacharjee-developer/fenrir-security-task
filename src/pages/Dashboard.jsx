@@ -4,7 +4,7 @@ import ScanDetail from './ScanDetail';
 import { BiPlus, BiSearch } from "react-icons/bi";
 import { SlidersHorizontal, Columns } from "lucide-react";
 
-const Dashboard = ({ onScanClick, toggleTheme, isDarkMode }) => {
+const Dashboard = ({ toggleTheme, isDarkMode }) => {
 
     const [isScanning, setIsScanning] = useState(true);
 
@@ -45,12 +45,23 @@ const Dashboard = ({ onScanClick, toggleTheme, isDarkMode }) => {
     };
 
     const handleNewScan = () => {
+
         setIsScanning(true);
-        setScanList([...scanList, {}]);
+
+        setScanList([
+            ...scanList,
+            {
+                name: "New Security Scan",
+                type: "Greybox",
+                status: "Scheduled",
+                lastScan: "Just now"
+            }
+        ]);
+
     };
 
     const filteredScans = scanList.filter(scan =>
-        scan.name.toLowerCase().includes(searchTerm.toLowerCase())
+        scan?.name?.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
     return (
@@ -68,6 +79,7 @@ const Dashboard = ({ onScanClick, toggleTheme, isDarkMode }) => {
                 {activeTab === "Dashboard" && (
                     <>
 
+                        {/* Header */}
                         <header className="flex justify-between items-center">
 
                             <div>
@@ -84,10 +96,7 @@ const Dashboard = ({ onScanClick, toggleTheme, isDarkMode }) => {
 
                                 <button
                                     onClick={handleExport}
-                                    className="px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg font-medium 
-                                    hover:bg-gray-100 dark:hover:bg-gray-800 
-                                    hover:shadow-md hover:scale-[1.02] 
-                                    transition-all duration-200 cursor-pointer"
+                                    className="px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg font-medium hover:bg-gray-100 dark:hover:bg-gray-800 hover:shadow-md hover:scale-[1.02] transition-all duration-200 cursor-pointer"
                                 >
                                     Export Report
                                 </button>
@@ -95,8 +104,7 @@ const Dashboard = ({ onScanClick, toggleTheme, isDarkMode }) => {
                                 <button
                                     onClick={handleStopScan}
                                     disabled={!isScanning}
-                                    className={`px-4 py-2 rounded-lg font-bold shadow-lg cursor-pointer
-                                    transition-all duration-200
+                                    className={`px-4 py-2 rounded-lg font-bold shadow-lg cursor-pointer transition-all duration-200
                                     ${isScanning
                                             ? "bg-red-600 text-white shadow-red-600/20 hover:bg-red-700 hover:shadow-xl hover:scale-[1.02]"
                                             : "bg-gray-400 text-white cursor-not-allowed"
@@ -109,12 +117,12 @@ const Dashboard = ({ onScanClick, toggleTheme, isDarkMode }) => {
 
                         </header>
 
+                        {/* Stats */}
                         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
 
                             {stats.map(s => (
 
-                                <div key={s.label}
-                                    className="p-6 bg-white dark:bg-dark-card rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm">
+                                <div key={s.label} className="p-6 bg-white dark:bg-dark-card rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm">
 
                                     <p className="text-gray-500 text-sm font-medium mb-3">
                                         {s.label}
@@ -138,8 +146,10 @@ const Dashboard = ({ onScanClick, toggleTheme, isDarkMode }) => {
 
                         </div>
 
+                        {/* Table */}
                         <div className="bg-white dark:bg-dark-card rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden">
 
+                            {/* Toolbar */}
                             <div className="p-5 flex flex-wrap gap-3 justify-between border-b border-gray-100 dark:border-gray-800 items-center bg-gray-50/50 dark:bg-transparent">
 
                                 <div className="relative flex-1 min-w-[250px]">
@@ -158,20 +168,74 @@ const Dashboard = ({ onScanClick, toggleTheme, isDarkMode }) => {
 
                                 </div>
 
-                                <button
-                                    onClick={handleNewScan}
-                                    className="cursor-pointer flex items-center gap-2 
-                                    bg-primary text-black px-5 py-2 rounded-lg font-bold
-                                    shadow-md shadow-primary/20
-                                    hover:bg-primary hover:shadow-lg hover:shadow-primary/40 hover:scale-[1.03]
-                                    transition-all duration-200"
-                                >
-                                    <BiPlus size={18} />
-                                    New scan
-                                </button>
+                                <div className="flex items-center gap-3">
+
+                                    {/* Filter */}
+                                    <div className="relative">
+
+                                        <button
+                                            onClick={() => setShowFilter(!showFilter)}
+                                            className="cursor-pointer flex items-center gap-2 px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition"
+                                        >
+                                            <SlidersHorizontal size={16} />
+                                            Filter
+                                        </button>
+
+                                        {showFilter && (
+                                            <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-dark-card border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg p-3 z-50">
+
+                                                <p className="text-xs font-bold mb-2 text-gray-500 uppercase">
+                                                    Status Filter
+                                                </p>
+
+                                                <button
+                                                    onClick={() => setSearchTerm("Web")}
+                                                    className="cursor-pointer block w-full text-left px-2 py-1 text-sm hover:bg-gray-100 dark:hover:bg-gray-800 rounded"
+                                                >
+                                                    Web Scans
+                                                </button>
+
+                                                <button
+                                                    onClick={() => setSearchTerm("Admin")}
+                                                    className="cursor-pointer block w-full text-left px-2 py-1 text-sm hover:bg-gray-100 dark:hover:bg-gray-800 rounded"
+                                                >
+                                                    Admin Scans
+                                                </button>
+
+                                                <button
+                                                    onClick={() => setSearchTerm("")}
+                                                    className="cursor-pointer w-full mt-2 py-1 text-sm bg-red-500 text-white rounded hover:bg-red-600"
+                                                >
+                                                    Reset Filter
+                                                </button>
+
+                                            </div>
+                                        )}
+
+                                    </div>
+
+                                    {/* Column */}
+                                    <button
+                                        className="cursor-pointer flex items-center gap-2 px-4 py-2 border border-gray-300 dark:border-gray-700 rounded-lg text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-800 transition"
+                                    >
+                                        <Columns size={16} />
+                                        Column
+                                    </button>
+
+                                    {/* New Scan */}
+                                    <button
+                                        onClick={handleNewScan}
+                                        className="cursor-pointer flex items-center gap-2 bg-primary text-black px-5 py-2 rounded-lg font-bold shadow-md shadow-primary/20 hover:bg-primary hover:shadow-lg hover:shadow-primary/40 hover:scale-[1.03] transition-all duration-200"
+                                    >
+                                        <BiPlus size={18} />
+                                        New scan
+                                    </button>
+
+                                </div>
 
                             </div>
 
+                            {/* Table */}
                             <div className="overflow-x-auto">
 
                                 <table className="w-full text-left text-sm">
@@ -222,7 +286,6 @@ const Dashboard = ({ onScanClick, toggleTheme, isDarkMode }) => {
                                                     </td>
 
                                                     <td className="p-5">
-
                                                         <span
                                                             className={`px-3 py-1 rounded-full text-[10px] font-black uppercase
                                                             ${scan.status === "Completed" && "bg-green-500/10 text-green-600"}
@@ -232,29 +295,22 @@ const Dashboard = ({ onScanClick, toggleTheme, isDarkMode }) => {
                                                         >
                                                             {scan.status}
                                                         </span>
-
                                                     </td>
 
                                                     <td className="p-5">
-
                                                         <div className="w-32 bg-gray-200 dark:bg-gray-700 rounded-full h-2 overflow-hidden">
-
                                                             <div
                                                                 className={`h-2 rounded-full ${progressColor}`}
                                                                 style={{ width: progressWidth }}
                                                             ></div>
-
                                                         </div>
-
                                                     </td>
 
                                                     <td className="p-5 flex gap-1.5">
-
                                                         <span className="w-6 h-6 rounded bg-red-500 text-white text-[10px] flex items-center justify-center font-bold">5</span>
                                                         <span className="w-6 h-6 rounded bg-orange-500 text-white text-[10px] flex items-center justify-center font-bold">12</span>
                                                         <span className="w-6 h-6 rounded bg-yellow-500 text-white text-[10px] flex items-center justify-center font-bold">23</span>
                                                         <span className="w-6 h-6 rounded bg-green-500 text-white text-[10px] flex items-center justify-center font-bold">18</span>
-
                                                     </td>
 
                                                     <td className="p-5 text-gray-400 font-medium">
